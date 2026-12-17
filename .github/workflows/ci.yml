@@ -1,0 +1,60 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-and-tex-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: pip install sympy mpmath pytest
+      - name: Run zero-float exact verification
+        run: python verify/verify_zero_float.py
+      - name: Run 50-digit mpmath verification
+        run: python verify/hp_check.py
+      - name: Run TeX parity and hygiene checks
+        run: python verify/check_tex_parity.py
+      - name: Run pytest with warnings as errors
+        run: pytest -v -W error tests/test_all.py
+
+  lean4-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Lean 4 project with warningAsError
+        working-directory: lean
+        run: lake build
+      - name: Audit axioms and forbid sorry/admit/native_decide
+        working-directory: lean
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, pathlib, sys
+          lean_src = pathlib.Path("LachaumeConcavity.lean").read_text(encoding="utf-8")
+          for bad in ("sorry", "admit", "native_decide", "axiom "):
+              if re.search(rf"\b{re.escape(bad.strip())}\b", lean_src):
+                  sys.exit(f"Forbidden token found in LachaumeConcavity.lean: {bad}")
+          out = subprocess.check_output(["lake", "env", "lean", "AuditAxioms.lean"], text=True)
+          print(out)
+          allowed = {"propext", "Quot.sound"}
+          for line in out.splitlines():
+              if "depends on axioms:" in line:
+                  m = re.search(r"\[(.*)\]", line)
+                  axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+                  extra = axioms - allowed
+                  if extra:
+                      sys.exit(f"Disallowed axioms found: {extra} in line: {line}")
+              if "sorryAx" in line or "Classical.choice" in line:
+                  sys.exit(f"Forbidden axiom in output: {line}")
+          print("LEAN_AXIOM_AUDIT_PASS")
+          PY

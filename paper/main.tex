@@ -1,0 +1,664 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Hess}{\operatorname{Hess}}
+\newcommand{\calK}{\mathcal{K}}
+\newcommand{\calX}{\mathcal{X}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\Zset}{\mathcal{Z}}
+
+\title{Complete Resolution of Lachaume's Five Conjectures on Elementary Symmetric Concavity and Semi-Symmetric Hyperbolicity}
+\author{Lluis Eriksson}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We resolve all five conjectures posed by Xavier Lachaume (2017, arXiv:1712.10327) on the $1/p$-concavity of nonnegative linear combinations $f_{\vec{a}}(x) = \sum_{k=0}^p a_k \sigma_k(x)$ of elementary symmetric polynomials on the positive orthant $\Gamma_n = (0,\infty)^n$, the converse of Laguerre's inequality, and the hyperbolicity of semi-symmetric polynomials, unconditionally across all dimensions $1 \le p \le n$.
+
+First, we establish an exact characterization of the global $1/p$-concavity cone $\calK_n^p$ for every $1 \le p \le n$ and every nonzero $\vec{a} \in [0,\infty)^{p+1}$: $f_{\vec{a}}^{1/p}$ is concave on $\Gamma_n$ if and only if its degree-$p$ homogenization $F_{\vec{a}}(x,y) = \sum_{k=0}^p a_k y^{p-k}\sigma_k(x)$ is Lorentzian, which in turn holds if and only if the normalized diagonal coefficient sequence $c_k = \binom{n}{k}\binom{p}{k}^{-1} a_k$ ($0 \le k \le p$) has contiguous support and satisfies $c_k^2 \ge c_{k-1} c_{k+1}$ for all $1 \le k \le p-1$. This proves and strictly strengthens Lachaume's Conjecture~2 ($\Xi_n^p \subseteq \calL_n^p = \calK_n^p$, with strict inclusion for all $n \ge p \ge 3$).
+
+Second, we determine the exact sharp phase transition for Conjecture~1 ($\calK_n^p = \calX_n^p$): it holds for all $p \in \{1,2,3\}$ and $n \ge p$ (settling the previously open cubic case $p=3$), and fails for every $n \ge p \ge 4$. Using the same explicit integer polynomial family $P_p(t) = (p+t)^{p-4}(t^4+8t^3+6t^2+8t+1)$, we simultaneously disprove Conjecture~3 (the converse of Laguerre's inequality on $\R$) for every degree $n \ge 4$, matching Lachaume's affirmative theorem for $n \le 3$.
+
+Third, via Grace's Apolarity Theorem and its exact equivalence with Walsh's symmetric additive convolution, $\frac{1}{p!}\sum_{k=0}^p P^{(k)}(z)Q^{(p-k)}(z) = (P \boxplus_p Q)(2z)$, we prove and strictly sharpen Conjecture~5 to the Minkowski-midpoint inclusion $\Zset(R_{P,Q}) \subseteq \frac{1}{2}\conv(\Zset(P)) + \frac{1}{2}\conv(\Zset(Q))$ for $R_{P,Q} := \sum_{k=0}^p P^{(k)}Q^{(p-k)}$ and all complex polynomials $P,Q$ of exact degree $p \ge 1$. This immediately yields Conjecture~4: the semi-symmetric polynomial $s_{n,p}$ is $\one$-hyperbolic for all $1 \le p \le n$, providing an independent hyperbolic proof of Conjecture~2 via G\aa rding's theorem. All algebraic identities, rational witnesses, and integer certificates are machine-checked in Lean~4.36.0 (Init only) and zero-float symbolic arithmetic.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+\subsection{Background and Lachaume's Five Conjectures}
+
+Linear combinations of elementary symmetric polynomials arise naturally as elliptic Hessian operators in conformal geometry and as constraint operators in Lovelock modified theories of gravity. For $n \ge 1$ and $0 \le k \le n$, let $\sigma_k(x) = \sum_{1 \le i_1 < \dots < i_k \le n} x_{i_1}\cdots x_{i_k}$ denote the $k$-th elementary symmetric polynomial on $\R^n$, with $\sigma_0 \equiv 1$. By the classical theorem of Marcus and Lopes~\cite{MarcusLopes1957}, $\sigma_k^{1/k}$ is concave on the positive orthant $\Gamma_n := (0,\infty)^n$. Motivated by constraint equations in Lovelock gravity, Xavier Lachaume~\cite{Lachaume2017} systematically studied when a nonnegative linear combination
+\begin{equation}\label{eq:fa-def}
+f_{\vec{a}}(x) := \sum_{k=0}^p a_k \sigma_k(x), \qquad \vec{a} = (a_0, a_1, \dots, a_p) \in \R_+^{p+1} \setminus \{0\},
+\end{equation}
+is $1/p$-concave on $\Gamma_n$, meaning that $f_{\vec{a}}^{1/p}$ is concave on $\Gamma_n$. Here $\R_+ := [0,\infty)$, $\R_+^* := (0,\infty)$, and we work throughout in the natural regime $1 \le p \le n$. (If $p > n$, then $\sigma_k \equiv 0$ for all $k > n$, so $f_{\vec{a}}$ depends only on $a_0,\dots,a_n$ and reduces to degree at most $n$; excluding $\vec{a} = 0$ ensures $f_{\vec{a}} > 0$ on $\Gamma_n$ in agreement with Lachaume's definition of $\mu$-concavity on strictly positive functions.)
+
+Let $\one_m := (1,\dots,1) \in \R^m$, let $\Delta := \{t\one_n : t > 0\} \subset \Gamma_n$ be the positive diagonal, and let
+\begin{equation}\label{eq:fbar-def}
+\bar{f}_{\vec{a}}(t) := f_{\vec{a}}(t\one_n) = \sum_{k=0}^p \binom{n}{k} a_k t^k = \sum_{k=0}^p \binom{p}{k} c_k t^k,
+\qquad
+c_k := \frac{\binom{n}{k}}{\binom{p}{k}} a_k \ge 0 \quad (0 \le k \le p).
+\end{equation}
+We say that a sequence $c = (c_0,\dots,c_p) \in \R_+^{p+1} \setminus \{0\}$ has \emph{no internal zeros} (equivalently, \emph{contiguous support}) if $\supp(c) := \{k \in \{0,\dots,p\} : c_k > 0\}$ is an integer interval $\{m, m+1, \dots, d\}$. It is \emph{log-concave} if $c_k^2 \ge c_{k-1}c_{k+1}$ for all $1 \le k \le p-1$ (equivalently, $\bar{f}_{\vec{a}}$ is ultra-log-concave of order $p$). We consider four cones inside $\R_+^{p+1} \setminus \{0\}$:
+\begin{align*}
+\calK_n^p &:= \bigl\{\vec{a} \in \R_+^{p+1} \setminus \{0\} : f_{\vec{a}}^{1/p} \text{ is concave on } \Gamma_n\bigr\}, \\
+\calX_n^p &:= \bigl\{\vec{a} \in \R_+^{p+1} \setminus \{0\} : \bar{f}_{\vec{a}}^{1/p} \text{ is concave on } \R_+^*\bigr\}, \\
+\calL_n^p &:= \bigl\{\vec{a} \in \R_+^{p+1} \setminus \{0\} : \supp(c) \text{ is contiguous and } c_k^2 \ge c_{k-1}c_{k+1} \text{ for all } 1 \le k \le p-1\bigr\}, \\
+\Xi_n^p &:= \bigl\{\vec{a} \in \R_+^{p+1} \setminus \{0\} : \bar{f}_{\vec{a}} \text{ is real-rooted}\bigr\}.
+\end{align*}
+In~\cite{Lachaume2017}, Lachaume also introduced the \emph{semi-symmetric polynomials}
+\begin{equation}\label{eq:snp-def}
+s_{n,p}(x,\lambda) := \sum_{k=0}^p \frac{\sigma_k(x)\sigma_{p-k}(\lambda)}{\binom{n}{k}}, \qquad (x,\lambda) \in \R^n \times \R^p,
+\end{equation}
+and the univariate specialization $\pi_p(\mu,\lambda)(X) := s_{p,p}(\mu + X\one_p, \lambda + X\one_p)$ for $\mu,\lambda \in \R^p$. Recall that a homogeneous polynomial $h$ of degree $p$ on $\R^N$ is $e$-hyperbolic (with $h(e) \neq 0$) if for every $v \in \R^N$ the univariate polynomial $t \mapsto h(v + t e)$ has only real roots.
+
+Lachaume~\cite{Lachaume2017} formulated five open conjectures (labeled Conjectures~1 through~5 in~\cite{Lachaume2017}):
+\begin{enumerate}[label=\textbf{(C\arabic*)},leftmargin=2.8em]
+\item \textbf{Conjecture~1 (\texttt{mainconj1}, diagonal-to-global equivalence):} For $1 \le p \le n$ and $\vec{a} \in \R_+^{p+1} \setminus \{0\}$, $f_{\vec{a}}^{1/p}$ is concave on $\Gamma_n$ if and only if $\bar{f}_{\vec{a}}^{1/p}$ is concave on $\R_+^*$, that is, $\calK_n^p = \calX_n^p$.
+\item \textbf{Conjecture~2 (\texttt{mainconj2}, real-rootedness implies global concavity):} For $1 \le p \le n$ and $\vec{a} \in \R_+^{p+1} \setminus \{0\}$, if $\bar{f}_{\vec{a}}$ is real-rooted then $f_{\vec{a}}^{1/p}$ is concave on $\Gamma_n$, that is, $\Xi_n^p \subseteq \calK_n^p$.
+\item \textbf{Conjecture~3 (\texttt{conj3}, converse of Laguerre's inequality):} For every $P \in \R_+[X]$ of degree $n \ge 1$, if $P(t)P''(t) + (\frac{1}{n} - 1)P'(t)^2 \le 0$ for all $t \in \R$, then $P$ is real-rooted.
+\item \textbf{Conjecture~4 (\texttt{mainconj4}, semi-symmetric hyperbolicity):} For all $1 \le p \le n$, $s_{n,p}$ is $\one_{n+p}$-hyperbolic.
+\item \textbf{Conjecture~5 (\texttt{conjgausslucas}, bilinear Gauss-Lucas conjecture):} For all $P,Q \in \C[X]$ with $\deg P = \deg Q = p \ge 1$, every root of $\sum_{k=0}^p P^{(k)} Q^{(p-k)}$ lies in $\conv(\Zset(P) \cup \Zset(Q))$, where $\Zset(P) \subset \C$ denotes the set of complex roots of $P$.
+\end{enumerate}
+
+Lachaume~\cite{Lachaume2017} established Conjectures~1 and~2 for $p \le 2$ (Theorem~3.3), Conjecture~3 for $n \le 3$ (Theorem~2.4), Conjecture~4 for $p = 2$ (Proposition~4.10), and proved that Conjecture~4 is equivalent to $\pi_p(\mu,\lambda)$ being real-rooted for all $\mu,\lambda \in \R^p$ (Theorem~4.7) and to $\sum_{k=0}^p P^{(k)}Q^{(p-k)}$ being real-rooted whenever $P,Q \in \R[X]$ are real-rooted of degree $p$ (Theorem~4.8). All five conjectures remained open in general dimension.
+
+\subsection{Main Results}
+
+Our main theorems settle all five conjectures completely and unconditionally across all dimensions $1 \le p \le n$, organizing the four cones into the exact hierarchy
+\[
+\Xi_n^p \;\subseteq\; \calL_n^p \;=\; \calK_n^p \;\subseteq\; \calX_n^p,
+\]
+with strictness thresholds completely determined. Table~\ref{tab:summary} summarizes the outcomes.
+
+\begin{table}[ht]
+\centering
+\caption{Complete resolution of Lachaume's five conjectures~\cite{Lachaume2017} across all $1 \le p \le n$.}
+\label{tab:summary}
+\footnotesize
+\begin{tabular}{@{}lllp{5.8cm}@{}}
+\toprule
+Conjecture & Statement & Prior~\cite{Lachaume2017} & Complete resolution (this paper) \\
+\midrule
+C1 (\texttt{mainconj1}) & $\calK_n^p = \calX_n^p$ & $p \le 2$ & \textbf{True for $p \le 3$; False for all $n \ge p \ge 4$} (Thm.~\ref{thm:conj1}) \\
+C2 (\texttt{mainconj2}) & $\Xi_n^p \subseteq \calK_n^p$ & $p \le 2$ & \textbf{True for all $1 \le p \le n$}; $\calK_n^p = \calL_n^p \supsetneq \Xi_n^p$ ($p \ge 3$) (Thm.~\ref{thm:char}) \\
+C3 (\texttt{conj3}) & Laguerre $\Rightarrow$ real roots & $n \le 3$ & \textbf{False for all $n \ge 4$} (Thm.~\ref{thm:conj3}) \\
+C4 (\texttt{mainconj4}) & $s_{n,p}$ is $\one$-hyperbolic & $p = 2$ & \textbf{True for all $1 \le p \le n$} (Thm.~\ref{thm:grace}, Cor.~\ref{cor:conj4}) \\
+C5 (\texttt{conjgausslucas}) & Roots of $\sum P^{(k)}Q^{(p-k)}$ & Open & \textbf{True and sharpened to Minkowski midpoint} (Thm.~\ref{thm:grace}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Exact characterization of $\calK_n^p$ and resolution of Conjecture~2]\label{thm:char}
+Let $1 \le p \le n$ and $\vec{a} \in \R_+^{p+1} \setminus \{0\}$, with normalized coefficients $c_k = \binom{n}{k}\binom{p}{k}^{-1} a_k$ and degree-$p$ homogenization
+\[
+F_{\vec{a}}(x_1,\dots,x_n,y) := \sum_{k=0}^p a_k y^{p-k}\sigma_k(x).
+\]
+Then the following three conditions are equivalent:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\vec{a} \in \calK_n^p$, that is, $f_{\vec{a}}^{1/p}$ is concave on $\Gamma_n = (0,\infty)^n$;
+\item $F_{\vec{a}}$ is a Lorentzian polynomial in the sense of Br\"and\'en and Huh~\cite{BrandenHuh2020};
+\item $\vec{a} \in \calL_n^p$, that is, $\supp(c)$ is a contiguous integer interval and $c_k^2 \ge c_{k-1}c_{k+1}$ for all $1 \le k \le p-1$.
+\end{enumerate}
+In particular, $\Xi_n^p \subseteq \calL_n^p = \calK_n^p$ for all $1 \le p \le n$, resolving Conjecture~2 affirmatively. Moreover, $\Xi_n^p = \calK_n^p$ for $p \in \{1,2\}$, whereas $\Xi_n^p \subsetneq \calK_n^p$ strictly for every $n \ge p \ge 3$.
+\end{theorem}
+
+For a general homogeneous polynomial $F$ of degree $p \ge 3$ with nonnegative coefficients, $1/p$-concavity of $F$ alone is strictly weaker than the Lorentzian property, which requires $1/2$-concavity of all $(p-2)$-th partial derivatives and $\mathrm{M}$-convexity of the support~\cite{BrandenHuh2020}. Theorem~\ref{thm:char} shows that within the symmetric family $F_{\vec{a}}$, global $1/p$-concavity of $f_{\vec{a}}$ on $\Gamma_n$ automatically enforces every ultra-log-concavity inequality and forbids internal zeros, via an elementary asymptotic boundary rescaling.
+
+\begin{theorem}[Sharp phase transition for Conjecture~1]\label{thm:conj1}
+Let $1 \le p \le n$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For every $p \in \{1,2,3\}$ and every $n \ge p$, Conjecture~1 holds: $\calK_n^p = \calX_n^p = \calL_n^p$.
+\item For every $n \ge p \ge 4$, Conjecture~1 fails: $\calK_n^p \subsetneq \calX_n^p$. Explicitly, defining $\vec{a}^{(n,p)} \in (\R_+^*)^{p+1}$ by
+\begin{equation}\label{eq:univ-witness}
+\bar{f}_{\vec{a}^{(n,p)}}(t) = P_p(t) := (p + t)^{p-4}\bigl(t^4 + 8t^3 + 6t^2 + 8t + 1\bigr),
+\qquad
+a_k^{(n,p)} := \frac{[t^k] P_p(t)}{\binom{n}{k}} > 0,
+\end{equation}
+we have $\vec{a}^{(n,p)} \in \calX_n^p$ while $c_2^2 - c_1 c_3 < 0$, so $\vec{a}^{(n,p)} \notin \calL_n^p = \calK_n^p$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Sharp threshold for Conjecture~3]\label{thm:conj3}
+Conjecture~3 holds for $n \in \{1,2,3\}$ \textup{(}see~\cite[Theorem~2.4]{Lachaume2017}\textup{)} and fails for every integer $n \ge 4$. Explicitly, for every $n \ge 4$, the polynomial
+\[
+P_n(t) = (n + t)^{n-4}\bigl(t^4 + 8t^3 + 6t^2 + 8t + 1\bigr) \in \Z_+[t]
+\]
+has strictly positive integer coefficients, exact degree $n$, two non-real conjugate roots $-2+\sqrt{3} \pm i\sqrt{4\sqrt{3}-6}$, and satisfies Laguerre's inequality
+\[
+P_n(t) P_n''(t) + \left(\frac{1}{n} - 1\right) P_n'(t)^2 \le 0 \qquad \text{for all } t \in \R.
+\]
+\end{theorem}
+
+\begin{theorem}[Minkowski-midpoint root bound and resolution of Conjectures~4 and~5]\label{thm:grace}
+Let $p \ge 1$ and let $P, Q \in \C[z]$ be polynomials of exact degree $p$ with leading coefficients $u_0, v_0 \neq 0$. Define the bilinear derivative polynomial
+\[
+R_{P,Q}(z) := \sum_{k=0}^p P^{(k)}(z) Q^{(p-k)}(z).
+\]
+Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item $R_{P,Q}$ has exact degree $p$ with leading coefficient $p!\, 2^p u_0 v_0 \neq 0$, and satisfies the exact Walsh additive convolution identity
+\begin{equation}\label{eq:walsh-id}
+\frac{1}{p!} R_{P,Q}(z) = (P \boxplus_p Q)(2z).
+\end{equation}
+\item Every root of $R_{P,Q}$ lies in the Minkowski midpoint of the convex hulls of the roots of $P$ and $Q$:
+\begin{equation}\label{eq:midpoint-hull}
+\Zset(R_{P,Q}) \;\subseteq\; \frac{1}{2}\conv\bigl(\Zset(P)\bigr) + \frac{1}{2}\conv\bigl(\Zset(Q)\bigr) \;\subseteq\; \conv\bigl(\Zset(P) \cup \Zset(Q)\bigr).
+\end{equation}
+Equality holds in the first inclusion whenever $P(z) = u_0 (z-\alpha)^p$ and $Q(z) = v_0 (z-\beta)^p$, in which case $R_{P,Q}(z) = p!\, 2^p u_0 v_0 \bigl(z - \frac{\alpha+\beta}{2}\bigr)^p$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Resolution of Conjecture~4 and spectral root localization]\label{cor:conj4}
+For all $1 \le p \le n$, the semi-symmetric polynomial $s_{n,p}(x,\lambda)$ is $\one_{n+p}$-hyperbolic. Moreover, for every $x \in \R^n$ and $\lambda \in \R^p$, all $p$ roots $X_0$ of $X \mapsto s_{n,p}(x + X\one_n, \lambda + X\one_p)$ are real and lie in the closed interval
+\[
+\left[-\frac{1}{2}\Bigl(\max_{1 \le i \le n} x_i + \max_{1 \le j \le p} \lambda_j\Bigr),\;
+      -\frac{1}{2}\Bigl(\min_{1 \le i \le n} x_i + \min_{1 \le j \le p} \lambda_j\Bigr)\right].
+\]
+\end{corollary}
+
+In particular, Theorem~\ref{thm:grace} connects Lachaume's Conjectures~4 and~5 directly to Grace's Apolarity Theorem~\cite{Grace1902}, Walsh's symmetric additive convolution~\cite{Walsh1922} (see also Marden~\cite{Marden1966}), and finite free additive convolution~\cite{MarcusSpielmanSrivastava2022}.
+
+\section{Proof of Theorem~\ref{thm:char}: Exact Characterization of \texorpdfstring{$\calK_n^p$}{K\_n\^{}p}}
+
+Throughout this section we fix $1 \le p \le n$ and $\vec{a} \in \R_+^{p+1} \setminus \{0\}$, with $c_k = \binom{n}{k}\binom{p}{k}^{-1} a_k$ and homogenization
+\[
+F_{n,p}(c_0,\dots,c_p)(x_1,\dots,x_n,y) := F_{\vec{a}}(x_1,\dots,x_n,y) = \sum_{k=0}^p \frac{\binom{p}{k}}{\binom{n}{k}} c_k y^{p-k} \sigma_k(x).
+\]
+When $p = 1$, $f_{\vec{a}}(x) = a_0 + a_1 \sigma_1(x)$ is affine on $\Gamma_n$, $F_{\vec{a}}(x,y) = a_0 y + a_1 \sigma_1(x)$ is linear with nonnegative coefficients (hence Lorentzian), and $\calL_n^1 = \R_+^2 \setminus \{0\}$ has no vacuous inequalities and cannot have internal zeros; thus (i), (ii), and (iii) all hold unconditionally. Assume now that $2 \le p \le n$.
+
+\subsection{Sufficiency: \texorpdfstring{$\text{(iii)} \Rightarrow \text{(ii)} \Rightarrow \text{(i)}$}{(iii) => (ii) => (i)}}
+
+Recall from Murota~\cite{Murota2003} and Br\"and\'en and Huh~\cite{BrandenHuh2020} that a nonempty finite subset $J \subset \N^{n+1}$ contained in the discrete simplex $\Delta^p_{n+1} = \{\alpha \in \N^{n+1} : \sum_{i=1}^{n+1} \alpha_i = p\}$ is \emph{$\mathrm{M}$-convex} if it satisfies the symmetric exchange property: for all $\alpha, \beta \in J$ and every index $i$ with $\alpha_i > \beta_i$, there exists an index $j$ with $\alpha_j < \beta_j$ such that $\alpha - e_i + e_j \in J$ and $\beta + e_i - e_j \in J$.
+
+\begin{lemma}[$\mathrm{M}$-convexity of the homogenized support]\label{lem:mconvex}
+The support $\supp(F_{\vec{a}}) \subset \Delta^p_{n+1}$ is $\mathrm{M}$-convex if and only if $\supp(c) \subseteq \{0,\dots,p\}$ is a contiguous integer interval.
+\end{lemma}
+
+\begin{proof}
+Because $a_k > 0 \iff c_k > 0$ for $0 \le k \le p$, we have
+\[
+\supp(F_{\vec{a}}) = \bigl\{(e_S, p - |S|) : S \subseteq \{1,\dots,n\},\ |S| \in \supp(c)\bigr\},
+\]
+where $e_S \in \{0,1\}^n$ is the indicator vector of $S$. Suppose first that $\supp(c) = \{m, m+1, \dots, d\}$ with $0 \le m \le d \le p$. Take $\alpha = (e_S, p-|S|)$ and $\beta = (e_T, p-|T|)$ in $\supp(F_{\vec{a}})$, and let $i \in \{1,\dots,n+1\}$ satisfy $\alpha_i > \beta_i$.
+\begin{itemize}[leftmargin=1.5em]
+\item If $i \in \{1,\dots,n\}$, then $i \in S \setminus T$. If $|S| > |T|$, then $\alpha_{n+1} = p-|S| < p-|T| = \beta_{n+1}$, and taking $j = n+1$ produces $|S \setminus \{i\}| = |S|-1 \in [m,d]$ and $|T \cup \{i\}| = |T|+1 \in [m,d]$. If instead $|S| \le |T|$, then $i \in S \setminus T$ implies $T \setminus S \neq \emptyset$; picking $j \in T \setminus S$ yields $\alpha_j = 0 < 1 = \beta_j$ while preserving both cardinalities $|S|$ and $|T|$ in $[m,d]$.
+\item If $i = n+1$, then $p-|S| > p-|T|$, so $|S| < |T|$ and hence $T \setminus S \neq \emptyset$. Picking $j \in T \setminus S$ gives $\alpha_j = 0 < 1 = \beta_j$, with $|S \cup \{j\}| = |S|+1 \in [m,d]$ and $|T \setminus \{j\}| = |T|-1 \in [m,d]$.
+\end{itemize}
+Thus $\supp(F_{\vec{a}})$ is $\mathrm{M}$-convex. Conversely, if $\supp(c)$ has an internal zero, pick $r < s$ in $\supp(c)$ with $s - r \ge 2$ and $r+1 \notin \supp(c)$. Take $S = \{1,\dots,r\}$ and $T = \{1,\dots,s\}$, so $\alpha = (e_S, p-r)$ and $\beta = (e_T, p-s)$ lie in $\supp(F_{\vec{a}})$ with $\alpha_{n+1} > \beta_{n+1}$. Every $j$ with $\alpha_j < \beta_j$ lies in $T \setminus S$, so $\alpha - e_{n+1} + e_j$ has $x$-degree $r+1 \notin \supp(c)$, violating $\mathrm{M}$-convexity.
+\end{proof}
+
+\begin{lemma}[Exact derivative shift identities]\label{lem:deriv-shift}
+For all $2 \le p \le n$ and all $i \in \{1,\dots,n\}$, letting $x'_i \in \R^{n-1}$ denote $x$ with $x_i$ omitted,
+\begin{align}
+\partial_y F_{n,p}(c_0,\dots,c_p)(x,y) &= p\, F_{n,p-1}(c_0,\dots,c_{p-1})(x,y), \label{eq:shift-y} \\
+\partial_{x_i} F_{n,p}(c_0,\dots,c_p)(x,y) &= \frac{p}{n}\, F_{n-1,p-1}(c_1,\dots,c_p)(x'_i,y). \label{eq:shift-x}
+\end{align}
+Consequently, every $(p-2)$-th partial derivative $\partial^\gamma F_{\vec{a}}$ either vanishes identically \textup{(}if some $x_i$ is differentiated at least twice\textup{)} or, if $\gamma$ differentiates once with respect to each of $r$ distinct $x$-variables and $p-2-r$ times with respect to $y$ \textup{(}$0 \le r \le p-2$\textup{)}, equals a strictly positive constant multiple of $F_{n-r,2}(c_r,c_{r+1},c_{r+2})$ in the remaining $n-r$ coordinates of $x$ together with $y$.
+\end{lemma}
+
+\begin{proof}
+Differentiating termwise in $y$ uses $(p-k)\binom{p}{k} = p\binom{p-1}{k}$ for $0 \le k \le p-1$, giving~\eqref{eq:shift-y}. Differentiating termwise in $x_i$ uses $\partial_{x_i} \sigma_k(x) = \sigma_{k-1}(x'_i)$ and the binomial ratio identity
+\[
+\frac{\binom{p}{k}}{\binom{n}{k}} = \frac{p}{n} \cdot \frac{\binom{p-1}{k-1}}{\binom{n-1}{k-1}} \qquad (1 \le k \le p),
+\]
+giving~\eqref{eq:shift-x}. Because $F_{\vec{a}}$ is multiaffine in $(x_1,\dots,x_n)$, repeated differentiation in the same $x_i$ annihilates $F_{\vec{a}}$; iterating~\eqref{eq:shift-y} and~\eqref{eq:shift-x} yields the final claim, noting $n - r \ge p - (p-2) = 2$.
+\end{proof}
+
+\begin{lemma}[Quadratic Hessian signature and stability]\label{lem:quad-hess}
+Let $m \ge 2$ and $(d_0, d_1, d_2) \in \R_+^3$. Set $q(z,y) := F_{m,2}(d_0,d_1,d_2)(z_1,\dots,z_m,y) = d_0 y^2 + \frac{2}{m} d_1 y \sigma_1(z) + \frac{2}{m(m-1)} d_2 \sigma_2(z)$. Then:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item The constant Hessian $H = \Hess(q) \in \R^{(m+1)\times(m+1)}$ has at most one positive eigenvalue if and only if $d_1^2 \ge d_0 d_2$.
+\item Whenever $H$ has at most one positive eigenvalue, $q$ is real stable \textup{(}$q \in \mathrm{S}_{m+1}^2 = \mathrm{L}_{m+1}^2$ in the notation of~\cite{BrandenHuh2020}\textup{)}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) If $d_2 = 0$, then $d_1^2 \ge 0 = d_0 d_2$ holds automatically and $q(z,y) = y\bigl(d_0 y + \frac{2}{m} d_1 \sigma_1(z)\bigr) = \frac{1}{4}\bigl(L_1 + L_2\bigr)^2 - \frac{1}{4}\bigl(L_1 - L_2\bigr)^2$ is a difference of two squares of linear forms, so $H$ has at most one positive eigenvalue. Assume now $d_2 > 0$, and write $a_0 = d_0 \ge 0$, $a_1 = \frac{2}{m} d_1 \ge 0$, $a_2 = \frac{2}{m(m-1)} d_2 > 0$. Then
+\[
+H = \begin{pmatrix} a_2(J_m - I_m) & a_1 \one_m \\ a_1 \one_m^\top & 2a_0 \end{pmatrix},
+\]
+where $J_m = \one_m \one_m^\top$. On the $(m-1)$-dimensional subspace $\one_m^\perp \times \{0\}$, $H$ acts as $-a_2 I_{m-1} \prec 0$. On the orthogonal $2$-dimensional subspace $\operatorname{span}\{(\one_m/\sqrt{m}, 0), (0,1)\}$, $H$ restricts to
+\[
+M_2 = \begin{pmatrix} (m-1)a_2 & \sqrt{m}\,a_1 \\ \sqrt{m}\,a_1 & 2a_0 \end{pmatrix}.
+\]
+Its trace is $(m-1)a_2 + 2a_0 > 0$, so $M_2$ has at least one positive eigenvalue; it has at most one (hence exactly one) positive eigenvalue if and only if
+\[
+\det(M_2) = 2(m-1)a_0 a_2 - m a_1^2 = \frac{4}{m}(d_0 d_2 - d_1^2) \le 0,
+\]
+which holds if and only if $d_1^2 \ge d_0 d_2$.
+
+(b) If $q \equiv 0$, then $q \in \mathrm{S}_{m+1}^2$ by convention. Suppose $q \not\equiv 0$ and $q(u + iv) = 0$ for some $u \in \R^{m+1}$ and $v \in (0,\infty)^{m+1}$. Writing $q(w) = \frac{1}{2} w^\top H w$ and taking real and imaginary parts gives $u^\top H u - v^\top H v = 0$ and $u^\top H v = 0$. Since $q$ is nonzero with nonnegative coefficients and $v \in (0,\infty)^{m+1}$, we have $v^\top H v = 2q(v) > 0$. Hence $u^\top H u = v^\top H v > 0$ and $u^\top H v = 0$, which forces $u, v$ to be linearly independent and $H$ to be positive definite on $\operatorname{span}\{u,v\}$, contradicting that $H$ has at most one positive eigenvalue.
+\end{proof}
+
+\begin{lemma}[Euler-Sylvester Hessian-to-$1/p$-concavity lemma]\label{lem:euler-sylvester}
+Let $F \in \R[w_1,\dots,w_N]$ be homogeneous of degree $p \ge 2$ with $F(w) > 0$ on $(0,\infty)^N$. If $\Hess(F)(w)$ has at most one positive eigenvalue at every $w \in (0,\infty)^N$, then $F^{1/p}$ is concave on $(0,\infty)^N$.
+\end{lemma}
+
+\begin{proof}
+Fix $w \in (0,\infty)^N$ and write $H = \Hess(F)(w)$ and $g = \nabla F(w)$. By Euler's homogeneous function theorem, $H w = (p-1)g$ and $w^\top H w = p(p-1)F(w) > 0$. For any $u \in \R^N$ with $u^\top g = 0$, we have $u^\top H w = (p-1) u^\top g = 0$; since $w^\top H w > 0$ and $H$ has at most one positive eigenvalue, Sylvester's law of inertia implies $u^\top H u \le 0$ (otherwise $H$ would be positive definite on $\operatorname{span}\{w,u\}$). Now decompose any $v \in \R^N$ as $v = \alpha w + u$ with $\alpha = (v^\top g)/(p F(w))$, so that $u^\top g = 0$. Then
+\[
+v^\top H v = \alpha^2 w^\top H w + 2\alpha u^\top H w + u^\top H u \le \alpha^2 p(p-1) F(w) = \frac{p-1}{p F(w)} (v^\top g)^2.
+\]
+Consequently,
+\[
+v^\top \Hess\bigl(F^{1/p}\bigr)(w) v = \frac{1}{p} F(w)^{\frac{1}{p}-2}\left(F(w)\, v^\top H v - \left(1 - \frac{1}{p}\right)(v^\top g)^2\right) \le 0. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:char}, $\text{(iii)} \Rightarrow \text{(ii)} \Rightarrow \text{(i)}$]
+Assume (iii): $\vec{a} \in \calL_n^p$. By Lemma~\ref{lem:mconvex}, $\supp(F_{\vec{a}})$ is $\mathrm{M}$-convex. By Lemma~\ref{lem:deriv-shift}, every $(p-2)$-th partial derivative $\partial^\gamma F_{\vec{a}}$ is either identically zero or a positive multiple of $F_{n-r,2}(c_r,c_{r+1},c_{r+2})$ for some $0 \le r \le p-2$. Since $c_{r+1}^2 \ge c_r c_{r+2}$, Lemma~\ref{lem:quad-hess} shows that $\partial^\gamma F_{\vec{a}} \in \mathrm{L}_{n+1}^2 = \mathrm{S}_{n+1}^2$. By the recursive definition and characterization of Lorentzian polynomials in Br\"and\'en and Huh~\cite[Section~2]{BrandenHuh2020} (specifically, a nonnegative homogeneous polynomial of degree $p$ with $\mathrm{M}$-convex support whose $(p-2)$-th partial derivatives lie in $\mathrm{L}^2$ is Lorentzian, equivalently strongly log-concave), $F_{\vec{a}}$ is Lorentzian, proving (ii).
+
+Now assume (ii): $F_{\vec{a}}$ is Lorentzian (and nonzero since $\vec{a} \neq 0$). By Br\"and\'en and Huh~\cite[Section~2]{BrandenHuh2020}, at every $w = (x,y) \in (0,\infty)^{n+1}$, $\Hess(F_{\vec{a}})(w)$ has at most one positive eigenvalue (indeed, exactly one). By Lemma~\ref{lem:euler-sylvester} (or equivalently~\cite[Section~2]{BrandenHuh2020}), $F_{\vec{a}}^{1/p}$ is concave on $(0,\infty)^{n+1}$. Restricting to the affine hyperplane $y = 1$ yields concavity of $f_{\vec{a}}(x)^{1/p} = F_{\vec{a}}(x,1)^{1/p}$ on $\Gamma_n$, proving (i).
+\end{proof}
+
+\subsection{Necessity: \texorpdfstring{$\text{(i)} \Rightarrow \text{(iii)}$}{(i) => (iii)} and Strict Inclusion \texorpdfstring{$\Xi_n^p \subsetneq \calK_n^p$}{Xi\_n\^{}p strictly in K\_n\^{}p}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:char}, $\text{(i)} \Rightarrow \text{(iii)}$]
+Assume (i): $h(x) := f_{\vec{a}}(x)^{1/p}$ is concave on $\Gamma_n = (0,\infty)^n$. We first observe that its perspective function
+\[
+H(x,y) := y\, h(x/y) = \bigl(y^p f_{\vec{a}}(x/y)\bigr)^{1/p} = F_{\vec{a}}(x,y)^{1/p}
+\]
+is concave on $(0,\infty)^{n+1}$. Indeed, for any $(x^{(1)},y_1), (x^{(2)},y_2) \in (0,\infty)^{n+1}$ and $\theta \in (0,1)$, setting $y_\theta = \theta y_1 + (1-\theta)y_2 > 0$ and $\alpha = \theta y_1 / y_\theta \in (0,1)$, concavity of $h$ gives
+\begin{align*}
+H\bigl(\theta x^{(1)} + (1-\theta)x^{(2)}, y_\theta\bigr)
+&= y_\theta\, h\!\left(\alpha \frac{x^{(1)}}{y_1} + (1-\alpha)\frac{x^{(2)}}{y_2}\right) \\
+&\ge y_\theta\bigl(\alpha h(x^{(1)}/y_1) + (1-\alpha)h(x^{(2)}/y_2)\bigr) \\
+&= \theta H(x^{(1)},y_1) + (1-\theta)H(x^{(2)},y_2).
+\end{align*}
+
+Now fix any integer $r \in \{0,1,\dots,p-2\}$. Since $p \le n$, we have $n - r \ge 2$. For every $\lambda > 0$ and $(s,t,u) \in (0,\infty)^3$, define the rescaled block restriction
+\[
+\Phi_{r,\lambda}(s,t,u) := \lambda^{-r/p} F_{\vec{a}}\bigl(\underbrace{\lambda s, \dots, \lambda s}_{r},\; \underbrace{t, \dots, t}_{n-r},\; u\bigr)^{1/p}.
+\]
+Because $\Phi_{r,\lambda}$ is the composition of the concave function $H$ with a positive linear map multiplied by $\lambda^{-r/p} > 0$, $\Phi_{r,\lambda}$ is concave on $(0,\infty)^3$ for every $\lambda > 0$. Expanding in powers of $\lambda$, each elementary symmetric polynomial $\sigma_j$ evaluated at $r$ copies of $\lambda s$ and $n-r$ copies of $t$ has degree in $\lambda$ at most $\min(r,j)$, with coefficient of $\lambda^r$ equal to $s^r \binom{n-r}{j-r} t^{j-r}$ for $j \ge r$ and $0$ for $j < r$. Hence
+\[
+F_{\vec{a}}\bigl(\lambda s,\dots,\lambda s, t,\dots,t, u\bigr) = \lambda^r s^r Q_r(t,u) + O(\lambda^{r-1}) \qquad (\lambda \to \infty),
+\]
+where the homogeneous polynomial $Q_r(t,u)$ of degree $p-r$ is given by
+\[
+Q_r(t,u) := \sum_{j=r}^p a_j \binom{n-r}{j-r} u^{p-j} t^{j-r}
+= \frac{\binom{p}{r}}{\binom{n}{r}} \sum_{m=0}^{p-r} \binom{p-r}{m} c_{r+m} u^{p-r-m} t^m.
+\]
+Here we used the binomial identity $\frac{\binom{p}{r+m}}{\binom{n}{r+m}}\binom{n-r}{m} = \frac{\binom{p}{r}}{\binom{n}{r}}\binom{p-r}{m}$ for $0 \le m \le p-r$.
+
+We claim that whenever $c_r > 0$, we have BOTH $c_{r+1}^2 \ge c_r c_{r+2}$ AND the no-gap property that $c_{r+1} = 0$ forces $c_{r+2} = \dots = c_p = 0$. Fix $r \in \{0,\dots,p-2\}$ with $c_r > 0$. Then $Q_r(t,u) > 0$ for all $(t,u) \in (0,\infty)^2$. Letting $\lambda \to \infty$ (for $r = 0$, no limit is required as $\Phi_{0,\lambda} = Q_0^{1/p}$ directly), the pointwise limit of concave functions
+\[
+\Phi_r(s,t,u) := \lim_{\lambda \to \infty} \Phi_{r,\lambda}(s,t,u) = s^{r/p} Q_r(t,u)^{1/p}
+\]
+is concave on $(0,\infty)^3$. We deduce that $Q_r(t,u)^{1/(p-r)}$ is concave on $(0,\infty)^2$. For any $(t_1,u_1)$ and $(t_2,u_2)$ in $(0,\infty)^2$ and any $\theta \in (0,1)$, set $s_i := Q_r(t_i,u_i)^{1/(p-r)} > 0$ ($i = 1,2$). Then $\Phi_r(s_i, t_i, u_i) = s_i^{r/p} s_i^{(p-r)/p} = s_i$, so concavity of $\Phi_r$ yields
+\begin{align*}
+\theta s_1 + (1-\theta)s_2
+&\le \Phi_r\bigl(\theta s_1 + (1-\theta)s_2,\; \theta t_1 + (1-\theta)t_2,\; \theta u_1 + (1-\theta)u_2\bigr) \\
+&= \bigl(\theta s_1 + (1-\theta)s_2\bigr)^{r/p} Q_r\bigl(\theta t_1 + (1-\theta)t_2,\; \theta u_1 + (1-\theta)u_2\bigr)^{1/p}.
+\end{align*}
+Dividing by $(\theta s_1 + (1-\theta)s_2)^{r/p} > 0$ and raising both sides to the positive power $p/(p-r)$ gives
+\[
+\theta Q_r(t_1,u_1)^{1/(p-r)} + (1-\theta) Q_r(t_2,u_2)^{1/(p-r)}
+\le Q_r\bigl(\theta t_1 + (1-\theta)t_2,\; \theta u_1 + (1-\theta)u_2\bigr)^{1/(p-r)}.
+\]
+Restricting to $u = 1$, the univariate polynomial $q_r(t) := Q_r(t,1) = \kappa_r \sum_{m=0}^{p-r} \binom{p-r}{m} c_{r+m} t^m$ (with $\kappa_r := \binom{p}{r}/\binom{n}{r} > 0$) has $q_r(t)^{1/(p-r)}$ concave on $(0,\infty)$. Hence for all $t > 0$,
+\begin{equation}\label{eq:qr-lag}
+L_{q_r}(t) := q_r(t) q_r''(t) - \left(1 - \frac{1}{p-r}\right) q_r'(t)^2 \le 0.
+\end{equation}
+Because $q_r(0) = \kappa_r c_r > 0$, we evaluate~\eqref{eq:qr-lag} as $t \to 0^+$:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em]
+\item Since $q_r(0) = \kappa_r c_r$, $q_r'(0) = \kappa_r (p-r) c_{r+1}$, and $q_r''(0) = \kappa_r (p-r)(p-r-1) c_{r+2}$, continuity at $t = 0$ gives
+\[
+0 \ge L_{q_r}(0) = \kappa_r^2 (p-r)(p-r-1)\bigl(c_r c_{r+2} - c_{r+1}^2\bigr).
+\]
+As $p - r \ge 2$, dividing by $\kappa_r^2 (p-r)(p-r-1) > 0$ yields $c_{r+1}^2 \ge c_r c_{r+2}$.
+\item Suppose $c_{r+1} = 0$, and suppose for contradiction that $c_{r+m} > 0$ for some $2 \le m \le p-r$. Let $m \ge 2$ be the smallest such index. Then near $t = 0^+$,
+\[
+q_r(t) = \kappa_r c_r + \kappa_r \binom{p-r}{m} c_{r+m} t^m + O(t^{m+1}),
+\]
+so $q_r'(t) = O(t^{m-1})$ and $q_r''(t) = \kappa_r m(m-1)\binom{p-r}{m} c_{r+m} t^{m-2} + O(t^{m-1})$. Thus
+\[
+L_{q_r}(t) = \kappa_r^2 c_r m(m-1)\binom{p-r}{m} c_{r+m} t^{m-2} + O(t^{m-1}) > 0
+\]
+for sufficiently small $t > 0$, contradicting~\eqref{eq:qr-lag}. Therefore $c_{r+2} = \dots = c_p = 0$.
+\end{enumerate}
+
+Finally, if $c_r = 0$, then $c_{r+1}^2 \ge 0 = c_r c_{r+2}$ holds trivially. Thus $c_k^2 \ge c_{k-1}c_{k+1}$ holds for every $1 \le k \le p-1$. Moreover, if $\supp(c)$ had an internal zero, taking the smallest index $r \in \supp(c)$ with $r + 1 \notin \supp(c)$ and some $r + m \in \supp(c)$ ($m \ge 2$) would violate~(2). Hence $\supp(c)$ is contiguous and $\vec{a} \in \calL_n^p$, proving (iii).
+\end{proof}
+
+\begin{proof}[Proof of the Conjecture~2 corollary and strictness in Theorem~\ref{thm:char}]
+If $\vec{a} \in \Xi_n^p$, then the diagonal polynomial $\bar{f}_{\vec{a}}(t) = \sum_{k=0}^p \binom{p}{k} c_k t^k \in \R_+[t]$ is real-rooted (hence all its roots are nonpositive). By Newton's inequalities, the sequence $(c_0,\dots,c_p)$ has contiguous support and satisfies $c_k^2 \ge c_{k-1}c_{k+1}$ for all $1 \le k \le p-1$. Thus $\Xi_n^p \subseteq \calL_n^p = \calK_n^p$ for all $1 \le p \le n$, proving Conjecture~2.
+
+For $p \in \{1,2\}$, $\Xi_n^p = \calL_n^p$ directly from the quadratic discriminant (recovering~\cite[Theorem~3.3]{Lachaume2017}). For any $n \ge p \ge 3$, consider the polynomial $\bar{f}(t) = 2(1+t)^p - t^p$, whose normalized coefficients are $c_0 = c_1 = \dots = c_{p-1} = 2$ and $c_p = 1$, corresponding to $a_k = \binom{p}{k}\binom{n}{k}^{-1} c_k > 0$. Clearly $\supp(c) = \{0,\dots,p\}$ is contiguous and $c_k^2 = 4 \ge c_{k-1}c_{k+1} \in \{2,4\}$ for every $1 \le k \le p-1$, so $\vec{a} \in \calL_n^p = \calK_n^p$. However, $\bar{f}(0) = 2 \neq 0$ and $\bar{f}(t) = 0 \iff (1 + t^{-1})^p = 1/2$, whose roots are
+\[
+t_j = \bigl(2^{-1/p} e^{2\pi i j / p} - 1\bigr)^{-1}, \qquad j = 0, 1, \dots, p-1.
+\]
+For $p \ge 3$, the root $t_1$ has $\sin(2\pi/p) > 0$, hence $t_1 \notin \R$. Therefore $\vec{a} \in \calK_n^p \setminus \Xi_n^p$.
+\end{proof}
+
+\section{Proof of Theorems~\ref{thm:conj1} and~\ref{thm:conj3}: Sharp Phase Transitions}
+
+\subsection{Affirmative Resolution of Conjecture~1 for \texorpdfstring{$p \in \{1,2,3\}$}{p in \{1,2,3\}}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj1}(a)]
+The inclusion $\calK_n^p \subseteq \calX_n^p$ is immediate by restricting $f_{\vec{a}}^{1/p}$ to the diagonal $\Delta$. For $p = 1$, $\calK_n^1 = \calX_n^1 = \calL_n^1 = \R_+^2 \setminus \{0\}$. For $p = 2$, $\bar{f}_{\vec{a}}(t) = c_0 + 2c_1 t + c_2 t^2$ satisfies $\bar{f}_{\vec{a}}\bar{f}_{\vec{a}}'' - \frac{1}{2}(\bar{f}_{\vec{a}}')^2 = 2(c_0 c_2 - c_1^2)$, which is nonpositive on $(0,\infty)$ if and only if $c_1^2 \ge c_0 c_2$ (and internal zeros cannot occur when $c_1^2 \ge c_0 c_2$), so $\calX_n^2 = \calL_n^2 = \calK_n^2$.
+
+Now let $p = 3$ and $n \ge 3$, and let $\vec{a} \in \calX_n^3$. Writing $\bar{f}_{\vec{a}}(t) = c_0 + 3c_1 t + 3c_2 t^2 + c_3 t^3$, a direct polynomial expansion gives the exact Laguerre quadratic identity
+\begin{equation}\label{eq:cubic-lag}
+L_3(t) := \bar{f}_{\vec{a}}(t)\bar{f}_{\vec{a}}''(t) - \frac{2}{3}\bigl(\bar{f}_{\vec{a}}'(t)\bigr)^2
+= 6(c_0 c_2 - c_1^2) + 6(c_0 c_3 - c_1 c_2)t + 6(c_1 c_3 - c_2^2)t^2.
+\end{equation}
+Because $\bar{f}_{\vec{a}}^{1/3}$ is concave and positive on $(0,\infty)$, we have $L_3(t) \le 0$ for all $t > 0$.
+\begin{itemize}[leftmargin=1.5em]
+\item Taking $t \to 0^+$ yields $6(c_0 c_2 - c_1^2) \le 0$, so $c_1^2 \ge c_0 c_2$.
+\item Dividing by $t^2$ and letting $t \to \infty$ yields $6(c_1 c_3 - c_2^2) \le 0$, so $c_2^2 \ge c_1 c_3$.
+\item We check that $\supp(c)$ has no internal zeros: if $c_0 > 0, c_1 = 0, c_2 > 0$, then $c_1^2 \ge c_0 c_2$ fails; if $c_1 > 0, c_2 = 0, c_3 > 0$, then $c_2^2 \ge c_1 c_3$ fails; if $c_0 > 0, c_1 = c_2 = 0, c_3 > 0$, then~\eqref{eq:cubic-lag} reduces to $L_3(t) = 6c_0 c_3 t > 0$ for all $t > 0$, contradicting $L_3 \le 0$ on $(0,\infty)$.
+\end{itemize}
+Therefore $\vec{a} \in \calL_n^3$. By Theorem~\ref{thm:char}, $\calL_n^3 = \calK_n^3$, so $\calX_n^3 \subseteq \calL_n^3 = \calK_n^3 \subseteq \calX_n^3$. (Conversely, if $c \in \calL_n^3$, then $c_1 c_2 \ge c_0 c_3$ follows from multiplying $c_1^2 \ge c_0 c_2$ and $c_2^2 \ge c_1 c_3$ when $c_1 c_2 > 0$, and from absence of internal zeros when $c_1 c_2 = 0$, confirming $L_3(t) \le 0$ for all $t \ge 0$.)
+\end{proof}
+
+\subsection{Product Laguerre Lemma and Counterexamples for All \texorpdfstring{$n \ge p \ge 4$}{n >= p >= 4}}
+
+\begin{lemma}[Exact product Laguerre identity]\label{lem:prod-lag}
+Let $a, b \ge 1$ be integers, and let $A, B \in C^2(\R)$ with $P = A B$. Define the Laguerre operator of degree $d$ by $\Lambda_d(F) := d\, F F'' - (d-1)(F')^2$. Then identically on $\R$,
+\begin{equation}\label{eq:prod-lag}
+a b\, \Lambda_{a+b}(AB) = b(a+b) B^2 \Lambda_a(A) + a(a+b) A^2 \Lambda_b(B) - \bigl(b A' B - a A B'\bigr)^2.
+\end{equation}
+In particular, if $\Lambda_a(A) \le 0$ and $\Lambda_b(B) \le 0$ on an interval $I \subseteq \R$, then $\Lambda_{a+b}(AB) \le 0$ on $I$.
+\end{lemma}
+
+\begin{proof}
+Substituting $P = AB$, $P' = A'B + AB'$, and $P'' = A''B + 2A'B' + AB''$ into the left-hand side of~\eqref{eq:prod-lag} gives
+\begin{align*}
+ab\bigl[(a+b)AB(A''B + 2A'B' + AB'') - (a+b-1)(A'B + AB')^2\bigr] \\
+= b(a+b)B^2\bigl(a A A'' - (a-1)(A')^2\bigr) + a(a+b)A^2\bigl(b B B'' - (b-1)(B')^2\bigr) \\
+- b^2 (A'B)^2 + 2ab A A' B B' - a^2 (AB')^2,
+\end{align*}
+since the coefficients of $(A'B)^2$, $(AB')^2$, and $AA'BB'$ match identically:
+\begin{align*}
+-b(a+b)(a-1) - b^2 &= -ab(a+b-1), \qquad -a(a+b)(b-1) - a^2 = -ab(a+b-1), \\
+2ab &= ab\bigl(2(a+b) - 2(a+b-1)\bigr).
+\end{align*}
+Because $a, b > 0$, $B^2 \ge 0$, $A^2 \ge 0$, and $(b A' B - a A B')^2 \ge 0$, nonpositivity of $\Lambda_a(A)$ and $\Lambda_b(B)$ on $I$ implies $\Lambda_{a+b}(AB) \le 0$ on $I$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj3}]
+Consider first the quartic polynomial
+\[
+P_4(t) := t^4 + 8t^3 + 6t^2 + 8t + 1 \in \Z_+[t].
+\]
+It admits the exact difference-of-squares factorization
+\begin{equation}\label{eq:p4-dos}
+P_4(t) = (t^2 + 4t + 1)^2 - 12t^2 = \bigl(t^2 + (4 + 2\sqrt{3})t + 1\bigr)\bigl(t^2 + (4 - 2\sqrt{3})t + 1\bigr).
+\end{equation}
+The first quadratic factor has positive discriminant $(4+2\sqrt{3})^2 - 4 = 24 + 16\sqrt{3} > 0$ (giving two real roots $-2-\sqrt{3} \pm \sqrt{6+4\sqrt{3}}$), while the second quadratic factor has strictly negative discriminant
+\[
+(4 - 2\sqrt{3})^2 - 4 = 24 - 16\sqrt{3} < 0
+\]
+since $24^2 = 576 < 768 = 16^2 \cdot 3$, yielding the non-real conjugate pair $-2+\sqrt{3} \pm i\sqrt{4\sqrt{3}-6}$. Thus $P_4$ is not real-rooted. On the other hand, computing $P_4'(t) = 4t^3 + 24t^2 + 12t + 8$ and $P_4''(t) = 12t^2 + 48t + 12$ yields the exact identity
+\begin{equation}\label{eq:p4-lag}
+\Lambda_4(P_4)(t) = 4 P_4(t) P_4''(t) - 3 P_4'(t)^2 = -144\,(t^2 - 1)^2 \le 0 \qquad \text{for all } t \in \R,
+\end{equation}
+so $P_4(t) P_4''(t) + (\frac{1}{4} - 1) P_4'(t)^2 = -36(t^2-1)^2 \le 0$ on all of $\R$, disproving Conjecture~3 for $n = 4$.
+
+For any $n \ge 5$, set $P_n(t) = A(t) P_4(t)$ where $A(t) = (n + t)^{n-4}$ has degree $a = n - 4 \ge 1$. Clearly $P_n \in \Z_+[t]$ has strictly positive integer coefficients, exact degree $n$, and inherits the two non-real roots of $P_4$. Moreover, for $A(t) = (n+t)^a$ we have $A'(t) = a(n+t)^{a-1}$ and $A''(t) = a(a-1)(n+t)^{a-2}$, so
+\[
+\Lambda_a(A)(t) = a(n+t)^a \cdot a(a-1)(n+t)^{a-2} - (a-1)a^2(n+t)^{2a-2} \equiv 0 \qquad \text{on } \R.
+\]
+Applying Lemma~\ref{lem:prod-lag} with $a = n-4$ and $b = 4$ gives $\Lambda_n(P_n)(t) \le 0$ for all $t \in \R$, disproving Conjecture~3 for every $n \ge 4$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conj1}(b)]
+Fix any integers $n \ge p \ge 4$, and define $\vec{a}^{(n,p)} \in (\R_+^*)^{p+1}$ by~\eqref{eq:univ-witness}, so $\bar{f}_{\vec{a}^{(n,p)}}(t) = P_p(t) = (p+t)^{p-4} P_4(t)$. By Theorem~\ref{thm:conj3}, $\Lambda_p(P_p)(t) \le 0$ for all $t \in \R$; in particular, $(\bar{f}_{\vec{a}^{(n,p)}}^{1/p})''(t) = \frac{1}{p^2} P_p(t)^{\frac{1}{p}-2} \Lambda_p(P_p)(t) \le 0$ for all $t > 0$, whence $\vec{a}^{(n,p)} \in \calX_n^p$.
+
+To show $\vec{a}^{(n,p)} \notin \calK_n^p$, it suffices by Theorem~\ref{thm:char} to prove $c_2^2 < c_1 c_3$. Scaling $P_p(t)$ by $p^{-(p-4)} > 0$ does not change the sign of $c_2^2 - c_1 c_3$; write $\tilde{P}_p(t) := p^{-(p-4)} P_p(t) = (1 + t/p)^{p-4}(1 + 8t + 6t^2 + 8t^3 + t^4)$ and $\tilde{c}_k := \binom{p}{k}^{-1} [t^k]\tilde{P}_p(t)$. Expanding $(1 + t/p)^{p-4}$ up to $t^3$ gives
+\begin{align*}
+[t^1]\tilde{P}_p &= 8 + \frac{p-4}{p}, \\
+[t^2]\tilde{P}_p &= 6 + \frac{8(p-4)}{p} + \frac{(p-4)(p-5)}{2p^2}, \\
+[t^3]\tilde{P}_p &= 8 + \frac{6(p-4)}{p} + \frac{8(p-4)(p-5)}{2p^2} + \frac{(p-4)(p-5)(p-6)}{6p^3}.
+\end{align*}
+Dividing by $\binom{p}{1} = p$, $\binom{p}{2} = \frac{p(p-1)}{2}$, and $\binom{p}{3} = \frac{p(p-1)(p-2)}{6}$ respectively and putting over a common denominator yields the exact identity
+\begin{equation}\label{eq:c2-c1c3}
+\tilde{c}_2^2 - \tilde{c}_1 \tilde{c}_3 = -\frac{4\, N(p)}{p^6 (p-2)(p-1)^2},
+\end{equation}
+where
+\[
+N(p) := 35p^5 + 281p^4 - 1165p^3 + 1529p^2 - 616p + 80.
+\]
+Setting $q := p - 4 \ge 0$, Taylor expansion around $p = 4$ produces
+\begin{equation}\label{eq:Nq-shift}
+N(q + 4) = 35q^5 + 981q^4 + 8931q^3 + 36925q^2 + 72432q + 55296 > 0 \qquad \text{for all } q \ge 0.
+\end{equation}
+Therefore $\tilde{c}_2^2 - \tilde{c}_1 \tilde{c}_3 < 0$, hence $c_2^2 - c_1 c_3 < 0$, for every $p \ge 4$. By Theorem~\ref{thm:char}, $\vec{a}^{(n,p)} \notin \calL_n^p = \calK_n^p$, so $\calK_n^p \subsetneq \calX_n^p$ for every $n \ge p \ge 4$.
+\end{proof}
+
+\begin{remark}[Explicit interior concavity violation at $n = p = 4$]\label{rem:interior}
+Beyond the asymptotic proof of Theorem~\ref{thm:char}, the failure of $1/4$-concavity of $f_{\vec{a}^{(4,4)}}(x) = 1 + 2\sigma_1(x) + \sigma_2(x) + 2\sigma_3(x) + \sigma_4(x)$ is directly visible at the explicit rational interior point $x = (4, \frac{1}{5}, \frac{1}{5}, \frac{1}{5}) \in \Gamma_4$ along the direction $v = (0, 1, 1, 1)$. Scaling $(x,1) \mapsto (5x,5) = (20,1,1,1,5)$ in the degree-$4$ homogenization $F_{\vec{a}}(X,y)$ gives the univariate slice
+\[
+h(\varepsilon) := F_{\vec{a}}(20, 1+\varepsilon, 1+\varepsilon, 1+\varepsilon, 5) = 8580 + 3690\varepsilon + 765\varepsilon^2 + 30\varepsilon^3,
+\]
+so $h(0) = 8580$, $h'(0) = 3690$, $h''(0) = 1530$, and
+\[
+4 h(0) h''(0) - 3 h'(0)^2 = 52509600 - 40848300 = 11661300 > 0.
+\]
+Dividing by $5^6 = 15625$ yields $4 f_{\vec{a}}(x) (v^\top \Hess(f_{\vec{a}})(x) v) - 3(\nabla f_{\vec{a}}(x)\cdot v)^2 = \frac{466452}{625} > 0$, directly certifying $v^\top \Hess(f_{\vec{a}}^{1/4})(x) v > 0$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:grace} and Corollary~\ref{cor:conj4}: Conjectures~4 and~5}
+
+We recall Grace's Apolarity Theorem~\cite{Grace1902} (see also Marden~\cite[Theorem~15.3]{Marden1966}): two polynomials $A(w) = \sum_{k=0}^p \binom{p}{k} c_k w^k$ and $B(w) = \sum_{k=0}^p \binom{p}{k} d_k w^k$ in $\C[w]$ of degree at most $p$ (not both of degree $< p$ when tested at $\infty$; here both have exact degree $p$) are \emph{apolar} if
+\[
+\sum_{k=0}^p (-1)^k \binom{p}{k} c_k d_{p-k} = 0.
+\]
+Grace's theorem states that if $A$ and $B$ are apolar of exact degree $p$, and all roots of $A$ lie in a closed circular region $C \subset \C$ (in particular, a closed half-plane), then $B$ has at least one root in $C$.
+
+Recall also Walsh's symmetric additive convolution~\cite{Walsh1922} (rediscovered as finite free additive convolution in~\cite{MarcusSpielmanSrivastava2022}): for $P(w) = \sum_{k=0}^p u_k w^{p-k}$ and $Q(w) = \sum_{k=0}^p v_k w^{p-k}$ of degree $p$,
+\[
+(P \boxplus_p Q)(w) := \sum_{k=0}^p w^{p-k} \sum_{i+j=k} \frac{(p-i)!(p-j)!}{p!(p-k)!}\, u_i v_j.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:grace}]
+(a) Write $P(z) = \sum_{i=0}^p u_i z^{p-i}$ and $Q(z) = \sum_{j=0}^p v_j z^{p-j}$ with leading coefficients $u_0, v_0 \neq 0$. Expanding $P^{(k)}(z) Q^{(p-k)}(z)$ gives
+\[
+R_{P,Q}(z) = \sum_{k=0}^p \left(\sum_{i=0}^{p-k} \frac{(p-i)!}{(p-i-k)!} u_i z^{p-i-k}\right)
+\left(\sum_{j=0}^{k} \frac{(p-j)!}{(k-j)!} v_j z^{k-j}\right).
+\]
+Collecting the coefficient of $z^{p-m}$ (where $m = i + j$, so $0 \le m \le p$, $0 \le i \le m$, $j = m - i$, and $k$ runs from $j$ to $p - i$), we substitute $r = k - j$ (running from $0$ to $p - m$):
+\begin{align*}
+[z^{p-m}]\, R_{P,Q}(z) &= \sum_{i+j=m} u_i v_j (p-i)!(p-j)! \sum_{r=0}^{p-m} \frac{1}{(p-m-r)!\, r!} \\
+&= \sum_{i+j=m} \frac{(p-i)!(p-j)!}{(p-m)!} 2^{p-m} u_i v_j
+= p!\, [z^{p-m}]\, (P \boxplus_p Q)(2z).
+\end{align*}
+This proves~\eqref{eq:walsh-id}. For $m = 0$, the coefficient of $z^p$ in $R_{P,Q}(z)$ is $p!\, 2^p u_0 v_0 \neq 0$, so $\deg R_{P,Q} = p$.
+
+(b) Fix $z_0 \in \C$ and define the reflected polynomial $A_{z_0}(w) := Q(2z_0 - w)$, which has exact degree $p$ and root set $\Zset(A_{z_0}) = 2z_0 - \Zset(Q) = \{2z_0 - \zeta : \zeta \in \Zset(Q)\}$. Expand $P$ and $A_{z_0}$ in Taylor series around $z_0$:
+\[
+P(w) = \sum_{k=0}^p \binom{p}{k} c_k (w - z_0)^k, \qquad A_{z_0}(w) = \sum_{j=0}^p \binom{p}{j} d_j (w - z_0)^j.
+\]
+Then $P^{(k)}(z_0) = \frac{p!}{(p-k)!} c_k$. Moreover, $Q(w) = A_{z_0}(2z_0 - w) = \sum_{j=0}^p (-1)^j \binom{p}{j} d_j (w - z_0)^j$, so $Q^{(p-k)}(z_0) = (-1)^{p-k} \frac{p!}{k!} d_{p-k}$. Multiplying and summing over $k = 0,\dots,p$ yields the exact apolarity identity
+\begin{equation}\label{eq:apolar-R}
+R_{P,Q}(z_0) = \sum_{k=0}^p \frac{p!}{(p-k)!} c_k \cdot (-1)^{p-k} \frac{p!}{k!} d_{p-k}
+= (-1)^p p! \sum_{k=0}^p (-1)^k \binom{p}{k} c_k d_{p-k}.
+\end{equation}
+Since apolarity is invariant under translation $w \mapsto w - z_0$, we conclude that $R_{P,Q}(z_0) = 0$ if and only if $P$ and $A_{z_0}$ are apolar of exact degree $p$.
+
+Let $K_P := \conv(\Zset(P))$ and $K_Q := \conv(\Zset(Q))$, both nonempty compact convex subsets of $\C$. Suppose $z_0 \notin \frac{1}{2} K_P + \frac{1}{2} K_Q$, so $2z_0 \notin K_P + K_Q$. Since $K_P + K_Q$ is compact and convex in $\C \cong \R^2$, the Hahn-Banach separation theorem yields a nonzero complex number $u \in \C \setminus \{0\}$ such that
+\[
+\operatorname{Re}(\bar{u} \cdot 2z_0) > \max_{w_1 \in K_P,\, w_2 \in K_Q} \operatorname{Re}\bigl(\bar{u}(w_1 + w_2)\bigr) = M_P + M_Q,
+\]
+where $M_P := \max_{w \in K_P} \operatorname{Re}(\bar{u} w)$ and $M_Q := \max_{\zeta \in K_Q} \operatorname{Re}(\bar{u}\zeta)$. Consider the closed half-plane $H := \{w \in \C : \operatorname{Re}(\bar{u} w) \le M_P\}$. Every root of $P$ lies in $H$. On the other hand, for every root $2z_0 - \zeta$ of $A_{z_0}$ (with $\zeta \in \Zset(Q) \subseteq K_Q$),
+\[
+\operatorname{Re}\bigl(\bar{u}(2z_0 - \zeta)\bigr) = \operatorname{Re}(\bar{u} \cdot 2z_0) - \operatorname{Re}(\bar{u}\zeta) > (M_P + M_Q) - M_Q = M_P,
+\]
+so $\Zset(A_{z_0}) \cap H = \emptyset$. By Grace's Apolarity Theorem, $P$ and $A_{z_0}$ cannot be apolar, so $R_{P,Q}(z_0) \neq 0$ by~\eqref{eq:apolar-R}. This proves the first inclusion in~\eqref{eq:midpoint-hull}; the second inclusion follows immediately from convexity of $\conv(\Zset(P) \cup \Zset(Q))$.
+
+Finally, if $P(z) = u_0 (z - \alpha)^p$ and $Q(z) = v_0 (z - \beta)^p$, then $P^{(k)}(z) = u_0 \frac{p!}{(p-k)!}(z-\alpha)^{p-k}$ and $Q^{(p-k)}(z) = v_0 \frac{p!}{k!}(z-\beta)^k$, whence
+\[
+R_{P,Q}(z) = p!\, u_0 v_0 \sum_{k=0}^p \binom{p}{k}(z-\alpha)^{p-k}(z-\beta)^k
+= p!\, u_0 v_0 (2z - \alpha - \beta)^p
+= p!\, 2^p u_0 v_0 \left(z - \frac{\alpha+\beta}{2}\right)^p. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:conj4}]
+Fix $1 \le p \le n$, $x \in \R^n$, and $\lambda \in \R^p$. First observe that $s_{n,p}(\one_n, \one_p) = \sum_{k=0}^p \binom{p}{k} = 2^p \neq 0$. Consider the monic real-rooted polynomial $P_x(t) := \prod_{i=1}^n (t + x_i) = \sum_{k=0}^n \sigma_k(x) t^{n-k}$. Differentiating $n - p$ times gives
+\[
+\frac{p!}{n!} P_x^{(n-p)}(t) = \sum_{k=0}^p \frac{\binom{p}{k}}{\binom{n}{k}} \sigma_k(x) t^{p-k}.
+\]
+By Rolle's theorem, all $p$ roots $-\mu_1,\dots,-\mu_p$ of $P_x^{(n-p)}$ are real and lie in $[-\max_i x_i, -\min_i x_i]$; thus $\mu = (\mu_1,\dots,\mu_p) \in \R^p$ satisfies $\min_i x_i \le \mu_j \le \max_i x_i$ for all $j$ and $\frac{\sigma_k(x)}{\binom{n}{k}} = \frac{\sigma_k(\mu)}{\binom{p}{k}}$ for all $0 \le k \le p$. Replacing $x$ by $x + X\one_n$ shifts $t \mapsto t + X$ in $P_x(t)$ and hence in $P_x^{(n-p)}(t)$, shifting $\mu \mapsto \mu + X\one_p$. Therefore
+\[
+s_{n,p}(x + X\one_n, \lambda + X\one_p) = \sum_{k=0}^p \frac{\sigma_k(\mu + X\one_p)\sigma_{p-k}(\lambda + X\one_p)}{\binom{p}{k}} = \pi_p(\mu,\lambda)(X).
+\]
+Now set $P(z) := \prod_{j=1}^p (z + \mu_j)$ and $Q(z) := \prod_{m=1}^p (z + \lambda_m)$. Both are monic real-rooted polynomials of exact degree $p$, with $P^{(k)}(z) = k!\,\sigma_{p-k}(\mu + z\one_p)$ and $Q^{(p-k)}(z) = (p-k)!\,\sigma_k(\lambda + z\one_p)$. Hence
+\begin{align*}
+R_{P,Q}(z) &= \sum_{k=0}^p k!(p-k)!\,\sigma_{p-k}(\mu + z\one_p)\sigma_k(\lambda + z\one_p) \\
+&= p! \sum_{j=0}^p \frac{\sigma_j(\mu + z\one_p)\sigma_{p-j}(\lambda + z\one_p)}{\binom{p}{j}}
+= p!\, \pi_p(\mu,\lambda)(z).
+\end{align*}
+Applying Theorem~\ref{thm:grace}(b) with $\conv(\Zset(P)) \subseteq [-\max_i x_i, -\min_i x_i] \subset \R$ and $\conv(\Zset(Q)) = [-\max_j \lambda_j, -\min_j \lambda_j] \subset \R$ shows that all $p$ roots of $X \mapsto s_{n,p}(x + X\one_n, \lambda + X\one_p)$ are real and lie in $\bigl[-\frac{1}{2}(\max_i x_i + \max_j \lambda_j),\, -\frac{1}{2}(\min_i x_i + \min_j \lambda_j)\bigr]$. Thus $s_{n,p}$ is $\one_{n+p}$-hyperbolic.
+\end{proof}
+
+\begin{remark}[Independent hyperbolic proof of Conjecture~2]
+By G\aa rding's theorem~\cite{Garding1959}, any $\one_{n+p}$-hyperbolic polynomial $s_{n,p}$ is $1/p$-concave on the connected component of $\one_{n+p}$ in $\{s_{n,p} \neq 0\}$, which contains $(0,\infty)^{n+p}$. If $\vec{a} \in \Xi_n^p$ with $a_p > 0$, then $\bar{f}_{\vec{a}}(t) = \binom{n}{p} a_p \prod_{j=1}^p (t + \lambda_j)$ for nonnegative real numbers $\lambda_1,\dots,\lambda_p \ge 0$, so $f_{\vec{a}}(x) = \binom{n}{p} a_p\, s_{n,p}(x, \lambda)$ is $1/p$-concave on $\Gamma_n$ by restricting $s_{n,p}$ to the affine slice $\R^n \times \{\lambda\}$ (and the boundary case $a_p = 0$ follows by continuity of $1/p$-concavity under small positive perturbations of the leading term).
+\end{remark}
+
+\section{Formal Verification and Reproducibility}
+
+To ensure machine-checked accuracy of every algebraic identity, rational inequality, and explicit witness, the companion repository\footnote{MIT repository: {\scriptsize\url{https://github.com/lluiseriksson/lachaume-elementary-symmetric-concavity}}} provides four independent verification layers:
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item \textbf{Zero-float exact verification} (\texttt{verify/verify\_zero\_float.py}): AST-audited with $(0,0,0)$ floating-point calls, literals, or numeric library imports; verifies all symbolic identities, Sturm real-root counts, universal $p \ge 4$ ULC violations, and explicit rational interior concavity violations for $4 \le p \le n \le 6$ purely in $\Z$ and $\Q$.
+\item \textbf{High-precision cross-check} (\texttt{verify/hp\_check.py}): 50-digit \texttt{mpmath} verification confirming the exact closed-form roots of $P_4$, Hessian eigenvalues of $f_{\vec{a}}^{1/p}$ (strictly positive for counterexamples, nonpositive for ULC tuples), and the Minkowski-midpoint inclusion~\eqref{eq:midpoint-hull} across complex and real test pairs.
+\item \textbf{Automated test suite} (\texttt{tests/test\_all.py}): \texttt{pytest -W error} suite including adversarial negative controls (internal zeros $c=(1,0,0,1)$, small ULC perturbations $c=(1,2,\frac{199}{100},2,1)$, coefficient perturbation $b_2 = 5$ in $P_4$, unequal degree pairs $\deg P \neq \deg Q$, and boundary cases $p=1$ and $a_p = 0$).
+\item \textbf{Lean~4.36.0 formalization} (\texttt{LachaumeConcavity.lean} and \texttt{AuditAxioms.lean} inside \texttt{lean/}): compiled under \texttt{-DwarningAsError=true} using only Lean's core \texttt{Init} library, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, and verified via \texttt{\#print axioms} to depend only on standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$.
+\end{enumerate}
+
+Table~\ref{tab:lean-map} records the exact correspondence between paper results and Lean~4.36.0 declarations. We emphasize the honest scope boundary: Lean~4 formally certifies all 16 core integer/cleared-denominator algebraic identities, inequalities, and explicit counterexample witnesses listed in Table~\ref{tab:lean-map}, whereas the real- and complex-analytic steps (Lorentzian equivalence from~\cite{BrandenHuh2020}, the asymptotic limit $\lambda \to \infty$ in Theorem~\ref{thm:char}, Grace's Apolarity Theorem~\cite{Grace1902}, and Hahn-Banach separation in Theorem~\ref{thm:grace}) are proved rigorously on paper in Sections~2 to~4.
+
+\begin{table}[ht]
+\centering
+\caption{Exact correspondence between paper results and Lean~4.36.0 declarations in \texttt{LachaumeConcavity.lean} (all verified with \texttt{-DwarningAsError=true} and standard axioms $\subseteq \{\texttt{propext}, \texttt{Quot.sound}\}$).}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{6.1cm}@{}}
+\toprule
+Paper result & Lean~4 declaration & Formalized content \\
+\midrule
+Lemma~\ref{lem:quad-hess}(a) & \texttt{p2\_hessian\_det\_identity} & Cleared-denom.\ $2\times 2$ Hessian det.\ for all $m \in \Z$ \\
+Thm.~\ref{thm:conj1}(a) & \texttt{cubic\_laguerre\_identity} & Exact cubic Laguerre identity~\eqref{eq:cubic-lag} over $\Z$ \\
+Thm.~\ref{thm:conj1}(a) & \texttt{cubic\_ulc\_cross\_ineq} & Cubic ULC + no internal zeros $\Rightarrow c_0 c_3 \le c_1 c_2$ \\
+Thm.~\ref{thm:conj1}(a) & \texttt{cubic\_ulc\_implies\_laguerre\_nonpos} & Cubic ULC $\Rightarrow 3\bar{f}\bar{f}'' - 2(\bar{f}')^2 \le 0$ on $t \ge 0$ \\
+Lemma~\ref{lem:prod-lag} & \texttt{product\_laguerre\_identity} & Exact product Laguerre identity~\eqref{eq:prod-lag} for all $a,b$ \\
+Lemma~\ref{lem:prod-lag} & \texttt{product\_laguerre\_nonpos} & Product preservation of $\Lambda_d \le 0$ for all $a,b > 0$ \\
+Thm.~\ref{thm:conj3} & \texttt{quartic\_P4\_laguerre\_identity} & Exact $4P_4 P_4'' - 3(P_4')^2 = -144(t^2-1)^2$ \\
+Thm.~\ref{thm:conj3} & \texttt{quartic\_P4\_laguerre\_nonpos} & Global nonpositivity $\Lambda_4(P_4)(t) \le 0$ for all $t \in \Z$ \\
+Thm.~\ref{thm:conj3} & \texttt{quartic\_P4\_diff\_of\_squares} & Exact factorization $P_4(t) = (t^2+4t+1)^2 - 12t^2$ \\
+Thm.~\ref{thm:conj3} & \texttt{quartic\_P4\_second\_factor\_disc\_neg} & Integer certificate $24^2 < 16^2 \cdot 3$ ($576 < 768$) \\
+Thm.~\ref{thm:conj1}(b) & \texttt{universal\_ulc\_numerator\_shift} & Exact polynomial shift $N(q+4)$ in~\eqref{eq:Nq-shift} \\
+Thm.~\ref{thm:conj1}(b) & \texttt{universal\_ulc\_numerator\_pos} & Strict positivity $N(q+4) > 0$ for all $q \ge 0$ \\
+Remark~\ref{rem:interior} & \texttt{interior\_slice\_expansion\_n4\_p4} & Exact slice $F_{\vec{a}}(20,1+e,1+e,1+e,5)$ \\
+Remark~\ref{rem:interior} & \texttt{interior\_concavity\_laguerre\_n4\_p4\_exact} & Witness $4(8580)(1530) - 3(3690)^2 = 11661300 > 0$ \\
+Thm.~\ref{thm:grace}(b) & \texttt{apolarity\_bilinear\_deg2} & Exact Taylor-apolarity identity~\eqref{eq:apolar-R} for $p = 2$ \\
+Thm.~\ref{thm:grace}(b) & \texttt{apolarity\_bilinear\_deg3} & Exact Taylor-apolarity identity~\eqref{eq:apolar-R} for $p = 3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\appendix
+\section{Exact Certificate Parameters and Witnesses}
+
+For complete self-containment and auditability, we record every explicit witness parameter verified digit-for-digit by \texttt{verify/verify\_zero\_float.py} and \texttt{lean/LachaumeConcavity.lean}:
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Base quartic witness ($n = p = 4$):}
+$P_4(t) = t^4 + 8t^3 + 6t^2 + 8t + 1$, with $\vec{a}^{(4,4)} = (1, 2, 1, 2, 1)$, normalized coefficients $c = (1, 2, 1, 2, 1)$, ULC defect $c_2^2 - c_1 c_3 = -3 < 0$, exact Laguerre form $P_4 P_4'' - \frac{3}{4}(P_4')^2 = -36(t^2-1)^2 \le 0$, and exact roots
+\[
+-2 - \sqrt{3} \pm \sqrt{6 + 4\sqrt{3}} \in \R, \qquad -2 + \sqrt{3} \pm i\sqrt{4\sqrt{3} - 6} \notin \R.
+\]
+\item \textbf{Universal counterexample family ($n \ge p \ge 4$):}
+$P_p(t) = (p+t)^{p-4}(t^4 + 8t^3 + 6t^2 + 8t + 1)$, with $a_k^{(n,p)} = \binom{n}{k}^{-1}[t^k] P_p(t) > 0$. The scaled ULC defect $\tilde{c}_2^2 - \tilde{c}_1 \tilde{c}_3 = -4 N(p) / (p^6 (p-2)(p-1)^2)$ with $N(p) = 35p^5 + 281p^4 - 1165p^3 + 1529p^2 - 616p + 80$ takes exact negative rational values:
+\[
+p = 4: -3, \qquad p = 5: -\frac{582}{625}, \qquad p = 6: -\frac{109031}{291600}, \qquad p = 7: -\frac{20756}{117649}.
+\]
+\item \textbf{Explicit interior $1/4$-concavity violation ($n = p = 4$):}
+For $\vec{a} = (1, 2, 1, 2, 1)$ and direction $v = (0, 1, 1, 1)$:
+\begin{align*}
+x = \Bigl(4, \frac{1}{5}, \frac{1}{5}, \frac{1}{5}\Bigr) \in \Gamma_4 &\implies 4 f_{\vec{a}}(x) (v^\top \Hess(f_{\vec{a}})(x) v) - 3(\nabla f_{\vec{a}}(x)\cdot v)^2 = \frac{466452}{625} > 0, \\
+x = \Bigl(2, \frac{1}{10}, \frac{1}{10}, \frac{1}{10}\Bigr) \in \Gamma_4 &\implies 4 f_{\vec{a}}(x) (v^\top \Hess(f_{\vec{a}})(x) v) - 3(\nabla f_{\vec{a}}(x)\cdot v)^2 = \frac{86022}{625} > 0.
+\end{align*}
+In cleared-denominator homogeneous coordinates $(X, y) = (20, 1, 1, 1, 5)$, the slice polynomial is $h(\varepsilon) = 8580 + 3690\varepsilon + 765\varepsilon^2 + 30\varepsilon^3$ and $4 h(0) h''(0) - 3 h'(0)^2 = 11661300 = 5^6 \cdot \frac{466452}{625} > 0$.
+\item \textbf{Strict inclusion witness ($\Xi_n^p \subsetneq \calK_n^p$ for $n \ge p \ge 3$):}
+$\bar{f}(t) = 2(1+t)^p - t^p$, with normalized coefficients $c = (2,\dots,2,1)$ and $a_k = \binom{p}{k}\binom{n}{k}^{-1} c_k > 0$.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{BrandenHuh2020}
+P.~Br\"and\'en and J.~Huh,
+\emph{Lorentzian polynomials},
+Ann.\ of Math.\ (2) \textbf{192} (2020), no.~3, pages 821 to 891, arXiv:1902.03719.
+
+\bibitem{Garding1959}
+L.~G\aa rding,
+\emph{An inequality for hyperbolic polynomials},
+J.\ Math.\ Mech.\ \textbf{8} (1959), pages 957 to 965.
+
+\bibitem{Grace1902}
+J.~H.~Grace,
+\emph{The zeros of a polynomial},
+Proc.\ Cambridge Philos.\ Soc.\ \textbf{11} (1902), pages 352 to 357.
+
+\bibitem{Lachaume2017}
+X.~Lachaume,
+\emph{On the concavity of a sum of elementary symmetric polynomials},
+preprint, arXiv:1712.10327 (HAL: hal-01674467), December 2017.
+
+\bibitem{MarcusLopes1957}
+M.~Marcus and L.~Lopes,
+\emph{Inequalities for symmetric functions and Hermitian matrices},
+Canad.\ J.\ Math.\ \textbf{9} (1957), pages 305 to 312.
+
+\bibitem{MarcusSpielmanSrivastava2022}
+A.~W.~Marcus, D.~A.~Spielman, and N.~Srivastava,
+\emph{Finite free convolutions of polynomials},
+Probab.\ Theory Relat.\ Fields \textbf{182} (2022), no.~3 to~4, pages 807 to 848, arXiv:1504.00350.
+
+\bibitem{Marden1966}
+M.~Marden,
+\emph{Geometry of Polynomials},
+2nd ed., Mathematical Surveys, no.~3, American Mathematical Society, Providence, RI, 1966.
+
+\bibitem{Murota2003}
+K.~Murota,
+\emph{Discrete Convex Analysis},
+SIAM Monographs on Discrete Mathematics and Applications, Society for Industrial and Applied Mathematics, Philadelphia, PA, 2003.
+
+\bibitem{Walsh1922}
+J.~L.~Walsh,
+\emph{On the location of the roots of certain types of polynomials},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{24} (1922), no.~3, pages 163 to 180.
+
+\end{thebibliography}
+
+\end{document}

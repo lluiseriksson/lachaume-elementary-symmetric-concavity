@@ -1,0 +1,11 @@
+name = "lachaume_concavity"
+version = "0.1.0"
+defaultTargets = ["LachaumeConcavity", "AuditAxioms"]
+
+[[lean_lib]]
+name = "LachaumeConcavity"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_lib]]
+name = "AuditAxioms"
+moreLeanArgs = ["-DwarningAsError=true"]

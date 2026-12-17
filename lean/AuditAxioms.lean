@@ -1,0 +1,18 @@
+import LachaumeConcavity
+
+#print axioms LachaumeConcavity.p2_hessian_det_identity
+#print axioms LachaumeConcavity.cubic_laguerre_identity
+#print axioms LachaumeConcavity.cubic_ulc_cross_ineq
+#print axioms LachaumeConcavity.cubic_ulc_implies_laguerre_nonpos
+#print axioms LachaumeConcavity.product_laguerre_identity
+#print axioms LachaumeConcavity.product_laguerre_nonpos
+#print axioms LachaumeConcavity.quartic_P4_laguerre_identity
+#print axioms LachaumeConcavity.quartic_P4_laguerre_nonpos
+#print axioms LachaumeConcavity.quartic_P4_diff_of_squares
+#print axioms LachaumeConcavity.quartic_P4_second_factor_disc_neg
+#print axioms LachaumeConcavity.universal_ulc_numerator_shift
+#print axioms LachaumeConcavity.universal_ulc_numerator_pos
+#print axioms LachaumeConcavity.interior_slice_expansion_n4_p4
+#print axioms LachaumeConcavity.interior_concavity_laguerre_n4_p4_exact
+#print axioms LachaumeConcavity.apolarity_bilinear_deg2
+#print axioms LachaumeConcavity.apolarity_bilinear_deg3
