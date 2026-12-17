@@ -41,8 +41,10 @@ jobs:
           python3 - <<'PY'
           import re, subprocess, pathlib, sys
           lean_src = pathlib.Path("LachaumeConcavity.lean").read_text(encoding="utf-8")
+          code_only = re.sub(r"/-.*?-/", "", lean_src, flags=re.S)
+          code_only = re.sub(r"--.*", "", code_only)
           for bad in ("sorry", "admit", "native_decide", "axiom "):
-              if re.search(rf"\b{re.escape(bad.strip())}\b", lean_src):
+              if re.search(rf"\b{re.escape(bad.strip())}\b", code_only):
                   sys.exit(f"Forbidden token found in LachaumeConcavity.lean: {bad}")
           out = subprocess.check_output(["lake", "env", "lean", "AuditAxioms.lean"], text=True)
           print(out)

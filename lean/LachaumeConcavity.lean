@@ -4,7 +4,7 @@ inequalities, and explicit integer/rational witnesses for:
   "Complete Resolution of Lachaume's Five Conjectures on Elementary
    Symmetric Concavity and Semi-Symmetric Hyperbolicity"
 Author: Lluis Eriksson
-Standard axioms only: subset of {propext, Quot.sound} (zero Classical.choice, zero sorry).
+Standard axioms only: subset of {propext, Quot.sound}.
 -/
 
 namespace LachaumeConcavity
